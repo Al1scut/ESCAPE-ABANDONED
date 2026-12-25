@@ -532,8 +532,8 @@ const MAPS={
 };
 MAPS.all={n:'全域',tm:'昼',lv:3,bk:[...BK,'school','mall','hotel','yard','metro','prison','lab','school','mall','yard'],t:.2,z:1.1,r:1.1,h:1.1,gt:'何でも',d:'十三種すべての区画が混ざる。',e:{}};
 /* ===== 難易度: hp敵の体力 n敵の数 dm受ける傷 er敵の照準のぶれ rx反応の遅さ t深さの底上げ pay帰還の報酬 dn救護の猶予 hu空腹 ===== */
-const DIFS={easy:{n:'初級',hp:.8,c:.65,dm:.6,er:1.35,rx:1.4,t:-.25,pay:.8,dn:60,hu:.6,d:'敵が少なく、狙いも甘い。報酬は2割減。'},norm:{n:'標準',hp:1,c:1,dm:1,er:1,rx:1,t:0,pay:1,dn:45,hu:1,d:'基準の強さ。'},
- hard:{n:'熟練',hp:1.15,c:1.35,dm:1.3,er:.82,rx:.78,t:.35,pay:1.4,dn:35,hu:1.2,d:'敵が増え、強い種類が早く出る。戦利品も少し良く、報酬は4割増。'},ext:{n:'極限',hp:1.3,c:1.7,dm:1.65,er:.66,rx:.58,t:.8,pay:2,dn:25,hu:1.4,d:'数発で倒れる。救護の猶予は25秒。報酬は2倍。'}};
+const DIFS={easy:{n:'初級',hp:.8,c:.65,er:1.35,rx:1.4,t:-.25,pay:.8,dn:60,hu:.6,d:'敵が少なく、狙いも甘い。報酬は2割減。'},norm:{n:'標準',hp:1,c:1,er:1,rx:1,t:0,pay:1,dn:45,hu:1,d:'基準の強さ。'},
+ hard:{n:'熟練',hp:1.15,c:1.35,er:.82,rx:.78,t:.35,pay:1.4,dn:35,hu:1.2,d:'敵が増え、強い種類が早く出る。戦利品も少し良く、報酬は4割増。'},ext:{n:'極限',hp:1.3,c:1.7,er:.66,rx:.58,t:.8,pay:2,dn:25,hu:1.4,d:'敵が大幅に増え、狙いも正確。救護の猶予は25秒。報酬は2倍。'}};
 let DIFV=DIFS.norm,DIFK='norm';function setDif(k){DIFK=Object.hasOwn(DIFS,k||'')?k:'norm';DIFV=DIFS[DIFK];}
 let MAPV=MAPS.mix,MAPK='mix';function setMap(k){MAPK=MAPS[k]?k:'mix';MAPV=MAPS[MAPK];applyEnv();}
 const TEXN={plaster:'worn_plaster_wall',crack:'cracked_concrete_wall',painted:'painted_concrete',blue:'blue_plaster_weathered',conc:'concrete_layers_02',mossy:'worn_mossy_plasterwall',dplaster:'damaged_plaster',brick:'red_brick_plaster_patch_02',wtile:'long_white_tiles',tile:'worn_tile_floor',dirty:'dirty_concrete',rubble:'rubble',cfloor:'concrete_floor_damaged_01',ceil:'concrete_wall_006',rust:'rusty_metal_02'};
@@ -1391,7 +1391,7 @@ const weight=()=>{let k=0;for(const s of['w1','w2','w3','mel','head','armor','ri
 let WT=0;const curGun=()=>P.cur!=='mel'&&GEAR[P.cur]&&GEAR[P.cur].g?GEAR[P.cur]:null;let _st=null,_stk='';
 const stats=it=>{const k=it.u+it.g.dur.toFixed(1)+it.g.ammo+JSON.stringify(it.g.att)+it.g.md+(it.g.oil>0);if(k!==_stk){_stk=k;_st=gunStats(it);}return _st;};
 /* ===== 被弾 ===== */
-function hurt(dmg,{pen=0,part,src='',ex=0,kx=0,kz=0,bleed=.25,blunt=0}={}){if(P.dead||!G.on||G.god)return;if(src!=='落下')dmg*=DIFV.dm;if(ex&&P.xi>G.t)return;if(P.xo){xoHurt(dmg,{pen,ex,src});return;}if(P.down){P.downHp-=dmg;if(P.downHp<=0)die(src);return;}
+function hurt(dmg,{pen=0,part,src='',ex=0,kx=0,kz=0,bleed=.25,blunt=0}={}){if(P.dead||!G.on||G.god)return;if(ex&&P.xi>G.t)return;if(P.xo){xoHurt(dmg,{pen,ex,src});return;}if(P.down){P.downHp-=dmg;if(P.downHp<=0)die(src);return;}
   if(!part){const r=Math.random();part=r<.02?'head':r<.42?'chest':r<.76?'belly':r<.82?'la':r<.88?'ra':r<.94?'ll':'rl';}
   const ar=part==='head'?GEAR.head:(part==='chest'||part==='belly')?GEAR.armor:null;if(ar&&ar.d>0&&!ex){const d=I[ar.k],q=ar.d/d.dur,res=d.cls*10*(.45+.55*q),ch=clamp((pen-res)/14+.5,0,1);if(Math.random()<ch){dmg*=.82;ar.d=Math.max(0,ar.d-dmg*.12);}else{ar.d=Math.max(0,ar.d-dmg*(.1+pen*.004));dmg*=.16+.1*(1-q);bleed=0;SND.hit('metal');}}else if(ar&&ex){dmg*=1-I[ar.k].cls*.07;}
   dmg*=1-.012*(SK('end')-0);const ap=(k,v)=>{const b=P.hp[k];P.hp[k]=Math.max(0,b-v);return v-(b-P.hp[k]);};let over=ap(part,dmg);
