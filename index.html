@@ -4910,7 +4910,8 @@ function vmTick(dt){const w=vmOn();if(w&&!VM.node)vmHook();else if((!w||VM.node&
   /* 番号が変わった自分の声を付け替え, 居なくなった人の声は消す */if(VM.me!==(G.me||0)){const L=VM.c.get(VM.me);VM.c.clear();if(L){for(const q of L)q.k=(G.me||0)+'_'+q.k.split('_')[1];VM.c.set(G.me||0,L);}VM.me=G.me||0;}if(OPT.vmi!==0)vmLoad();vmSync();for(const id of VM.c.keys())if(id!==VM.me&&!NET.pl[id])VM.c.delete(id);}}
 /* ===== 観戦: 倒れた後, 生きている仲間を三人称で追う ===== */
 const SPC={id:null,yaw:0,pit:-.18,dist:2.9,d:0,no:0,k:''};
-const spL=()=>Object.values(NET.pl).filter(p=>p.on&&!p.dead).sort((a,b)=>a.id-b.id);
+/* HUB.wait: 探索はもう終わり, ホストはロビー部屋にいる */
+const spL=()=>HUB.wait?[]:Object.values(NET.pl).filter(p=>p.on&&!p.dead).sort((a,b)=>a.id-b.id);
 function spNext(s){const L=spL();if(!L.length)return;const i=L.findIndex(p=>p.id===SPC.id),p=L[(i+s+L.length)%L.length];if(p.id!==SPC.id){SPC.id=p.id;SPC.yaw=p.yaw||0;SPC.d=0;SND.click(null,.4);}}
 function spStart(){if(!spL().length&&!(NET.mode==='host'&&NET.held()))return false;emClose(false);emStop();freeCam(false);UI.close();G.on=true;G.spect=true;SPC.id=null;SPC.no=0;SPC.k='';SPC.d=0;spNext(1);$('dead').style.display='none';$('hud').classList.add('sp');lockP();return true;}
 function spEnd(){G.spect=false;SPC.id=null;$('hud').classList.remove('sp');$('emt').style.display='none';}
