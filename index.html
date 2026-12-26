@@ -4622,7 +4622,7 @@ function gyTick(dt){for(const s of GY){const p=s.pt;if(!s.g||!p)continue;if(s.on
 const p_mv=s=>Math.abs(s.sv)+Math.abs(s.sw)+Math.abs(s.sxv)>.004;
 /* 安全地帯: 迷い込んだ敵を外へ出し, 人がいなければ扉を閉める */
 function safeTick(dt){if(!G.host||TUT.on)return;for(const e of G.ents.values())if(!e.dead&&e.own==null&&inSafe(e.x,e.z,.45)){const a=[e.x-SFR.x0,SFR.x1-e.x,e.z-SFR.z0,SFR.z1-e.z],m=Math.min(...a),i=a.indexOf(m);if(i===0)e.x=SFR.x0-.5;else if(i===1)e.x=SFR.x1+.5;else if(i===2)e.z=SFR.z0-.5;else e.z=SFR.z1+.5;e.pa=null;e.tg=null;if(e.rg&&m>.6)G.ents.delete(e.id);}
- if((G.sfT=(G.sfT||0)-dt)<0){G.sfT=.4;const ps=players();for(const id of SFD)if(doorsOpen.get(id)){const q=doorPos(id);if(ps.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>2.1))act('door',{id,s:0});}}}
+ if((G.sfT=(G.sfT||0)-dt)<0){G.sfT=.4;const ps=players();for(const e of G.ents.values())if(e.own!=null&&!e.dead)ps.push(e);for(const id of SFD)if(doorsOpen.get(id)){const q=doorPos(id);if(ps.every(p=>Math.hypot(p.x-q.x,p.z-q.z)>2.1))act('door',{id,s:0});}}}
 /* ===== ボイスチャット =====
    声は話し手の位置から聞こえる。距離で小さくなり, 部屋の広さだけ響き, 壁や扉を挟むとこもる。声は物音として敵にも届く */
 const VC={st:null,an:null,lv:0,pk:0,out:new Map(),in:new Map(),pid:{},pe:null,t:0,nt:0,tx:0,err:0};
