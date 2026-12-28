@@ -29,7 +29,7 @@ function RNG(s){let a=s>>>0;const f=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>
 let UID=Math.floor(Math.random()*1e9);const uid=()=>(UID++).toString(36)+Math.floor(Math.random()*1296).toString(36);
 
 /* ===== 設定・保存 ===== */
-const LS={get(k){try{return JSON.parse(localStorage.getItem('haisou_'+k));}catch(e){return null;}},set(k,v){try{localStorage.setItem('haisou_'+k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k){try{return JSON.parse(localStorage.getItem('haisou_'+k),(n,v)=>{if(v&&['curry','ramen','stew','onigiri'].includes(v.k)){v.k='beans';delete v.s;}return v;});}catch(e){return null;}},set(k,v){try{localStorage.setItem('haisou_'+k,JSON.stringify(v));}catch(e){}}};
 const OPT=Object.assign({q:1,sens:1,fov:92,vol:.7,mic:0,vcv:1,vmi:1,ncs:2,bc:1,fl:1,hud:0,auto:1,name:''},LS.get('opt')||{});
 /* 画質は専用の控えにも残す。別のタブが古い設定を書き戻しても戻らない */
 const gfxSave=()=>{const v={q:OPT.q,auto:OPT.auto?1:0,ql:OPT.ql??1};LS.set('gfx',v);};
@@ -77,6 +77,7 @@ function bench(){const o={gpu:0,cpu:0,name:'',lv:1};
   const soft=/swiftshader|llvmpipe|basic render|software/i.test(o.name),weak=/intel.*(hd|uhd) graphics|mali|adreno|powervr|radeon.*r[2-7] graphics/i.test(o.name),G_=o.gpu;
   o.lv=soft||G_<90?-1:G_<380||weak?0:1;const mem=navigator.deviceMemory||8,co=navigator.hardwareConcurrency||4;if(o.cpu<.7||mem<=2)o.lv=-1;else if(o.cpu<1.5||co<=2||mem<4)o.lv=Math.min(o.lv,0);return o;}
 let BENCH=null;function autoQ(){BENCH=bench();OPT.q=Math.min(BENCH.lv,OPT.ql??1);LS.set('opt',OPT);gfxSave();}
+if(!LS.get('lite1')){LS.set('lite1',1);OPT.ql=0;OPT.q=Math.min(OPT.q,0);LS.set('opt',OPT);gfxSave();}
 if(OPT.auto)autoQ();
 
 /* ===== 通信キャッシュ (IndexedDB) ===== */
@@ -259,6 +260,12 @@ D('tomato','トマト缶',1,1,.6,11,'food','food2',{food:28,water:18,t:3});
 D('sardine','オイルサーディン',1,1,.2,9,'food','food3',{food:30,water:-4,t:2.5});
 D('water','水のボトル',1,2,.6,12,'food','water',{water:55,t:2.5});
 D('thermos','改造魔法瓶',1,2,.7,28,'food','thermos',{uses:3,water:38,food:4,t:2.5});
+D('apple','りんご',1,1,.2,6,'food','food_apple',{bite:1,uses:3,food:5,water:4,t:2});D('croissant','クロワッサン',1,1,.1,8,'food','food_crois',{bite:1,uses:3,food:8,water:-1,t:2});
+D('avocado','アボカド',1,1,.2,9,'food','food_avo',{bite:1,flesh:0xc3cf6a,uses:3,food:9,water:2,t:2});D('kiwi','キウイ',1,1,.1,6,'food','food_kiwi',{bite:1,flesh:0x8cab35,uses:2,food:5,water:7,t:2});
+
+
+D('ccake','キャロットケーキ',2,2,.5,26,'food','food_ccake',{bite:1,flesh:0xb06f35,uses:5,food:11,water:1,t:2});D('scake','苺チョコケーキ',2,2,.6,30,'food','food_scake',{bite:1,flesh:0x6b3f28,uses:5,food:12,water:0,t:2});
+D('bun','丸パン',1,1,.1,8,'food','food_bun',{bite:1,uses:3,food:9,water:-2,t:2});D('banana','バナナ',1,1,.15,7,'food','food_banana',{bite:1,uses:3,food:8,water:2,t:1.8});
 // 素材
 D('scrap','鉄くず',1,1,.35,3,'mat','x_scrap',{st:10});D('screws','ネジ・ボルト',1,1,.12,4,'mat','x_screws',{st:20});
 D('cloth','布切れ',1,1,.08,2,'mat','x_cloth',{st:10});D('spring','発条',1,1,.05,7,'mat','x_spring',{st:10});
@@ -392,11 +399,11 @@ const itVal=it=>{const d=I[it.k];if(it.g)return gunStats(it).val;if(d.cat==='amm
 const LOOT={
  val:{VAL:1},
  med:{bandage:10,tourni:5,splint:4,pills:6,salve:7,medkit:4,surgkit:1.2,stim:1.6,chem:5,cloth:4,VAL:.5},
- food:{beans:8,milk:5,tomato:7,sardine:7,water:10,thermos:1.2,cig:3,lighter:1,CR:1.6,VAL:1},
+ food:{ccake:2,scake:1.5,bun:4,banana:4,apple:5,croissant:4,avocado:3,kiwi:4,beans:8,milk:5,tomato:7,sardine:7,water:10,thermos:1.2,cig:3,lighter:1,CR:1.6,VAL:1},
  tool:{scrap:9,screws:10,spring:5,wire:6,gear:5,tapeg:6,oil:4,wrench:2,drill:.8,meter:.8,gunkit:1.4,armkit:1.4,barrel:2.2,trigger:2,stockp:2,rc_pistol:1.4,rc_smg:1,rc_rifle:.7,rc_shotgun:1.1,rc_sniper:.4,crowbar:.9,hatchet:.9,battery:4,ear_foam:1,ear_muff:.7,sledge:.3,CR:2,VAL:.9},
  office:{battery:5,chip:3,phone:2.4,radio:1.6,cig:4,lighter:2,watch:.4,camera:.3,water:4,pills:3,tapeg:4,wire:3,bandage:3,cloth:3,screws:4,CR:4,bag_s:.7,a9_fmj:3,VAL:2.6},
  mil:{AMMO:26,GUN:4,ATT:3.6,frag:3,ARMOR:2.6,rig_mil:1.5,rig_big:.25,ear_foam:1.2,ear_mil:.3,ear_muff:.4,bag_m:.9,bag_l:.12,powder:4,gunkit:2,stim:1.4,medkit:1.6,noisem:1.4,barrel:2,trigger:2,CR:4,VAL:2.2},
- junk:{scrap:9,cloth:8,screws:5,wire:4,sardine:2,beans:2,cig:2,molotov:1,tapeg:3,chem:3,battery:2,spring:2,water:2,CR:3,VAL:.8},
+ junk:{apple:1,kiwi:1,scrap:9,cloth:8,screws:5,wire:4,sardine:2,beans:2,cig:2,molotov:1,tapeg:3,chem:3,battery:2,spring:2,water:2,CR:3,VAL:.8},
  desk:{cig:4,battery:5,pills:3,tapeg:4,wire:3,screws:4,bandage:3,cloth:2,lighter:1.2,phone:1.2,chip:1.4,water:2,CR:3,VAL:.5},
  sdesk:{cloth:5,battery:4,tapeg:4,bandage:3,screws:3,pills:1.6,cig:2,water:2,lighter:.4,CR:1.4,VAL:.2},
  zombie:{cloth:8,bandage:4,cig:4,battery:3,lighter:1.4,watch:.35,a9_fmj:4,a12_buck:2,phone:1,sardine:3,scrap:3,screws:3,CR:6,VAL:1.6},
@@ -410,7 +417,7 @@ function rollLoot(tab,r,tier){let k=r.w(LOOT[tab]);
   if(k==='AMMO')return ammoBoxIt(r,tier);
   if(k==='GUN')return mkGun(invW(GK,r,tier),r,{comp:clamp(r.r(.2,.7)+tier*.05,0,1),dur:r.r(.2,.9)});
   if(k==='VAL')k=rollVal(r,tier);if(k==='ATT')k=invW(ATTK,r,tier);if(k==='ARMOR')k=invW(ARMK,r,tier);
-  const it=mk(k,1,{q:clamp(r.r(.15,.8)+tier*.05,0,1)});const d=I[k];if(d.st>1)it.n=r.i(1,Math.max(1,Math.ceil(d.st*.35)));if(it.s&&d.uses>1)it.s=Math.max(1,Math.round(d.uses*r.r(.4,1)));return it;}
+  const it=mk(k,1,{q:clamp(r.r(.15,.8)+tier*.05,0,1)});const d=I[k];if(d.st>1)it.n=r.i(1,Math.max(1,Math.ceil(d.st*.35)));if(it.s&&d.uses>1&&!d.bite)it.s=Math.max(1,Math.round(d.uses*r.r(.4,1)));return it;}
 /* 弾薬: 手持ちの銃に合う口径を優先し, 種類は普通弾を中心に */
 const AMC={},AMCH={mil:1,junk:.26,tool:.32,food:.14,med:.12,office:.3,zombie:.34,robot:.2};for(const k of Object.keys(I))if(I[k].cat==='ammo')(AMC[I[k].cal]=AMC[I[k].cal]||[]).push(k);
 let heldCal=()=>[];
@@ -498,7 +505,7 @@ const PR={
  door:{own:0,s:[1.22,2.04,.07]},doors:{own:1,s:[1.22,2.04,.07]},
 };
 const PLACE={strip:{barrelb:2,barrier:1.6,tyre:2,crate:1.4,cement:1},office:{desk:5,chair:4,shelf:3,cab:1,cbox:3,trash:2,sdesk:3,tv:1,sofa:1,ubox:1,medb:.6,mil:.3},hosp:{bed:6,wchair:2.4,medb:3,cab:3,chair:2,sdesk:1,trash:2,cbox:1.4,fext:1},fact:{barrelb:4,barrelr:2.4,shelf3:3,rack:3,tchest:2,crate:3,mil:1,drillp:1.1,ubox:2,lpg:1,cement:2,tyre:2},flat:{sofa:3,cab:3,stove:2.4,tv:2,bed:2.4,trash:3,cbox:3,chair:2.4,medb:.7},street:{car:4.5,barrier:3.4,trash:2.6,tyre:2.2,cement:1,barrelr:1,barrelb:1.4,crate:1.4,ubox:1.6},depot:{crate:4,mil:2.2,shelf3:3,rack:3,barrelb:2,barrelr:1.6,cement:1,cbox:2,tchest:1},under:{ubox:3,barrelb:2,rack:2.4,shelf3:1.6,crate:2,mil:1,tchest:1.6,cbox:2,trash:1.4,fext:1.4,barrelr:.8,cement:1.4},data:{chair:3,cbox:1.5,fext:2,ubox:2},school:{sdesk:8,chair:7,shelf:2,cab:1,cbox:1.6,desk:1.2,tv:.6,fext:1,trash:1.4,medb:.5},mall:{shelf3:4,rack:4,shelf:2.4,cab:2,cbox:3,trash:2,sofa:1,crate:1,tv:.8,stove:.5,medb:.4},hotel:{bed:7,sofa:2.4,cab:2.4,tv:2,chair:2,trash:1.2,cbox:1,fext:.8,medb:.5},metro:{ubox:2.4,barrier:1.4,trash:2.4,crate:2,rack:1.6,barrelb:1.4,fext:1.4,cbox:1.6,tchest:1.3,mil:.8,sofa:.5},yard:{crate:4,mil:2.2,barrelb:3,barrelr:2,barrier:2,tyre:2,cement:1.4,rack:.8,car:1.2,ubox:1,tchest:.8},prison:{bed:8,chair:2,sdesk:1.2,shelf:1.4,trash:1.4,medb:1.2,mil:.8,cbox:1.2,rack:.8,fext:.6},lab:{desk:3.4,shelf3:2,rack:2,medb:2.4,ubox:2.4,chair:2.4,tchest:1,fext:1.4,cbox:1.2,mil:.7}};
-const ITEMTAB={strip:['scrap','oil','wire','a762_fmj','a556_fmj','screws'],office:['bandage','battery','cig','chip','water','pills','phone','a9_fmj','a545_fmj'],hosp:['bandage','salve','pills','splint','tourni','chem','medkit'],fact:['scrap','screws','gear','oil','spring','wrench','servo','barrel','a762_fmj','a545_fmj'],flat:['beans','tomato','water','cig','lighter','cloth','radio','milk','a9_fmj','a12_buck'],street:['scrap','cloth','a12_buck','a545_fmj','a9_fmj','sardine','molotov'],depot:['a762_fmj','a556_fmj','frag','powder','gunkit','trigger','a308_fmj','a545_fmj','a12_buck'],under:['battery','screws','gear','a9_fmj','a545_fmj','a12_buck','oil','servo','water'],data:['chip','chip','battery','servo','phone'],school:['bandage','water','battery','cloth','tapeg','pills','a9_fmj','a545_fmj'],mall:['beans','tomato','water','cig','phone','lighter','cloth','battery','a9_fmj','a12_buck'],hotel:['water','cig','lighter','phone','pills','cloth','a9_fmj','a545_fmj'],metro:['battery','wire','screws','water','cloth','a9_fmj','a545_fmj','a12_buck'],yard:['scrap','oil','a762_fmj','a556_fmj','a545_fmj','frag','powder','gear'],prison:['bandage','cloth','cig','salve','a12_buck','a9_fmj','a762_fmj','tourni'],lab:['chem','chip','servo','stim','medkit','battery','a556_fmj','a762_fmj','salve']};
+const ITEMTAB={strip:['scrap','oil','wire','a762_fmj','a556_fmj','screws'],office:['bandage','battery','cig','chip','water','pills','phone','a9_fmj','a545_fmj'],hosp:['bandage','salve','pills','splint','tourni','chem','medkit'],fact:['scrap','screws','gear','oil','spring','wrench','servo','barrel','a762_fmj','a545_fmj'],flat:['ccake','scake','bun','banana','apple','croissant','kiwi','avocado','beans','tomato','water','cig','lighter','cloth','radio','milk','a9_fmj','a12_buck'],street:['scrap','cloth','a12_buck','a545_fmj','a9_fmj','sardine','molotov'],depot:['a762_fmj','a556_fmj','frag','powder','gunkit','trigger','a308_fmj','a545_fmj','a12_buck'],under:['battery','screws','gear','a9_fmj','a545_fmj','a12_buck','oil','servo','water'],data:['chip','chip','battery','servo','phone'],school:['bandage','water','battery','cloth','tapeg','pills','a9_fmj','a545_fmj'],mall:['ccake','scake','bun','banana','apple','croissant','kiwi','avocado','beans','tomato','water','cig','phone','lighter','cloth','battery','a9_fmj','a12_buck'],hotel:['water','cig','lighter','phone','pills','cloth','a9_fmj','a545_fmj'],metro:['battery','wire','screws','water','cloth','a9_fmj','a545_fmj','a12_buck'],yard:['scrap','oil','a762_fmj','a556_fmj','a545_fmj','frag','powder','gear'],prison:['bandage','cloth','cig','salve','a12_buck','a9_fmj','a762_fmj','tourni'],lab:['chem','chip','servo','stim','medkit','battery','a556_fmj','a762_fmj','salve']};
 const ck=(x,z)=>(x+32768)*65536+(z+32768);
 const baseC=new Map(),chunks=new Map();
 /* ===== 地下: 地上と同じ平面の UO 区画だけ東に離れた所に置く。階段の途中で座標を移すと, 見た目も当たり判定も繋がって降りられる ===== */
@@ -992,8 +999,8 @@ function updMin(st){const c=(u,col,k)=>u.value.set(col.r*k,col.g*k,col.b*k);if(s
 function applyQ(){const q=OPT.q;{const m=q<-1?1:0;if(m!==minQ){minQ=m;if(typeof views!=='undefined'){for(const k of[...views.keys()])dropView(k);}}}sun.visible=hemi.visible=mzl.visible=flash.visible=q>-2;sun.castShadow=q>-2;scene.environment=q>0?ENV:null;applyEnv();for(const l of spots)l.visible=q>=0;pts.forEach((l,i)=>l.visible=i<(q>0?4:q<-1?0:2));flash.castShadow=q>=0;const fs_=q>0?1024:512;if(flash.shadow.mapSize.x!==fs_){flash.shadow.mapSize.set(fs_,fs_);if(flash.shadow.map){flash.shadow.map.dispose();flash.shadow.map=null;}}
   const R=q<0?22:q<1?28:34,c=sun.shadow.camera;c.left=c.bottom=-R;c.right=c.top=R;c.updateProjectionMatrix();sun.shadow.autoUpdate=flash.shadow.autoUpdate=q>1;sun.shadow.needsUpdate=flash.shadow.needsUpdate=true;if(typeof lastC!=='undefined')lastC=null;resize();}
 let shN=0;function shadowTick(){if(OPT.q>1||OPT.q<-1)return;shN++;const a=OPT.q<0?8:OPT.q<1?4:2;if(shN%a===0)sun.shadow.needsUpdate=true;if(OPT.q>0||shN%2===1)flash.shadow.needsUpdate=true;}
-function resize(){const s=[.42,.5,.62,.85,1][OPT.q+2]*DRS.s,dp=Math.min(devicePixelRatio||1,OPT.q===2?1.5:1)*s;R3.setPixelRatio(1);PW=Math.max(2,Math.round(innerWidth*dp));PH_=Math.max(2,Math.round(innerHeight*dp));if(OPT.q>0)R3.setSize(innerWidth,innerHeight,false);else{const k=Math.min(1,Math.max(1,.62/s*1));R3.setSize(PW,PH_,false);}cv.style.width='100%';cv.style.height='100%';
-  for(const x of[rt,rb1,rb2])if(x)x.dispose();rt=new T.WebGLRenderTarget(PW,PH_,{type:T.HalfFloatType,samples:OPT.q>0?4:0});const bs_=OPT.q>0?2:3,w=PW>>bs_||1,h=PH_>>bs_||1;rb1=new T.WebGLRenderTarget(w,h,RTO);rb2=new T.WebGLRenderTarget(w,h,RTO);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+function resize(){const s=[.42,.5,.62,.85,1][OPT.q+2]*DRS.s,dp=Math.min(devicePixelRatio||1,OPT.q===2?1.5:1)*s;R3.setPixelRatio(1);const cp=OPT.q>1?dp:Math.min(dp,Math.sqrt(1.2e6/(innerWidth*innerHeight||1))*DRS.s);PW=Math.max(2,Math.round(innerWidth*cp));PH_=Math.max(2,Math.round(innerHeight*cp));if(OPT.q>1)R3.setSize(innerWidth,innerHeight,false);else{const k=Math.min(1,Math.max(1,.62/s*1));R3.setSize(PW,PH_,false);}cv.style.width='100%';cv.style.height='100%';
+  for(const x of[rt,rb1,rb2])if(x)x.dispose();rt=new T.WebGLRenderTarget(PW,PH_,{type:T.HalfFloatType,samples:OPT.q>1?4:0});const bs_=OPT.q>0?2:3,w=PW>>bs_||1,h=PH_>>bs_||1;rb1=new T.WebGLRenderTarget(w,h,RTO);rb2=new T.WebGLRenderTarget(w,h,RTO);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
   const sm=[512,1024,1536,2048][Math.max(0,OPT.q+1)];if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
 addEventListener('resize',resize);
 const mMin=new T.ShaderMaterial({depthTest:false,uniforms:{t:{value:null},nz:{value:0},tm:U.time,e:{value:new T.Vector4()},h:{value:new T.Vector4()},la:mFn.uniforms.la,lb:mFn.uniforms.lb},vertexShader:VS,fragmentShader:RGB_+`varying vec2 v;uniform sampler2D t;uniform vec4 e,h;uniform float nz,tm;float hz(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}void main(){vec2 c=v-.5;float r=c.x*c.x*e.z*e.z+c.y*c.y;vec2 u=.5+c*(1.+e.y*r)/(1.+e.y*.25*(e.z*e.z+1.));float nt=floor(tm*20.);u.x+=step(1.-nz*.2,hz(vec2(floor(v.y*60.),nt)))*(hz(vec2(nt,floor(v.y*60.)))-.5)*.15*nz;vec3 x=texture2D(t,u).rgb;vec2 d=(u-h.zw)*vec2(e.z,1.);x+=vec3(1.,.86,.65)*h.y*2.*exp(-dot(d,d)*26.);x=pow(clamp(1.-exp(-x*e.x*1.75),0.,1.),vec3(.4545));x*=1.-.5*smoothstep(.12,1.25,r);x=mix(x,vec3(.3,.02,.01),clamp(h.x*r*2.,0.,.8))*(1.-e.w*.9);x=redB(x,v,e.z,0.,r);x=mix(x,vec3(hz(floor(gl_FragCoord.xy)+nt)*.6),nz*nz*.4);gl_FragColor=vec4(x,1.);}`});
@@ -1243,14 +1250,51 @@ const GBV=.75;const SND=(()=>{const BUF={};let ac,mas,nb,rv,wet,amb;const s={on:
     const far=()=>{if(S.stop)return;if(ac.state==='running'&&typeof G!=='undefined'&&G.on){const t=ac.currentTime,o=ac.createGain();o.gain.value=rnd(.03,.09);o.connect(rv);const k=Math.random();if(k<.3){nz(o,t,2.4,'lowpass',240,60,.8,2,.3);}else if(k<.55){for(const f of[310,467])tn(o,t,2.6,'triangle',f*rnd(.6,1.1),f*.55,.7,.02);}else if(k<.8){tn(o,t,1.5,'sawtooth',rnd(70,120),52,.5,.3);}else for(let i=0;i<4;i++)tn(o,t+i*rnd(.3,.7),.05,'sine',rnd(1500,2300),900,.7);}setTimeout(far,rnd(7000,21000));};setTimeout(far,6000);};
   return s;})();
 /* ===== アイテムモデル ===== */
-const PHM={tape:['medical_tape'],medbox:['medical_box'],food1:['long_life_food',[0]],food2:['long_life_food',[1]],food0:['long_life_food',[2]],food3:['long_life_food',[3]],thermos:['modified_thermos'],bleach:['bleach_bottle'],circuit:['circuit_board'],lube:['lubricant_spray'],pwatch:['pocket_watch'],vcam:['vintage_video_camera'],cig:['cigarette_pack',[0,1,2]],lighter:['vintage_lighter'],bino:['binoculars'],wrench:['pipe_wrench'],drill:['Drill_01'],meter:['retro_multimeter'],toolbox:['metal_toolbox'],machete:['machete'],crowbar:['crowbar_01'],hatchet:['hatchet'],bat:['baseball_bat'],sledge:['sledgehammer_01'],stick:['stick_grenade'],vradio:['vintage_radio_transceiver',[0,1,12]],micro:['industrial_microscope',[1]],gen:['portable_generator'],laptop:['classic_laptop'],v_comp:['seadogs_compass'],v_case:['cigarette_case',[1]],v_gob:['brass_goblets'],v_book:['book_encyclopedia_set_01'],v_dag:['ornate_medieval_dagger'],v_tea:['tea_set_01'],v_clock:['mantel_clock_01'],v_vase:['antique_ceramic_vase_01'],v_lion:['lion_head'],v_inst:['vintage_spacecraft_instrument'],v_paint:['fancy_picture_frame_01'],v_bust:['marble_bust_01'],v_moon:['moon_rock_01'],v_kat:['antique_katana_01']};
-const PHZ={v_book:.42,v_tea:.5,v_gob:.3};// 大きすぎる模型の最大寸法(m)
+const PHM={food_ccake:['carrot_cake'],food_scake:['strawberry_chocolate_cake'],food_bun:['hamburger_buns',[0]],food_banana:['bananas',[1]],food_apple:['food_apple_01'],food_crois:['croissant'],food_avo:['food_avocado_01'],food_kiwi:['food_kiwi_01'],tape:['medical_tape'],medbox:['medical_box'],food1:['long_life_food',[0]],food2:['long_life_food',[1]],food0:['long_life_food',[2]],food3:['long_life_food',[3]],thermos:['modified_thermos'],bleach:['bleach_bottle'],circuit:['circuit_board'],lube:['lubricant_spray'],pwatch:['pocket_watch'],vcam:['vintage_video_camera'],cig:['cigarette_pack',[0,1,2]],lighter:['vintage_lighter'],bino:['binoculars'],wrench:['pipe_wrench'],drill:['Drill_01'],meter:['retro_multimeter'],toolbox:['metal_toolbox'],machete:['machete'],crowbar:['crowbar_01'],hatchet:['hatchet'],bat:['baseball_bat'],sledge:['sledgehammer_01'],stick:['stick_grenade'],vradio:['vintage_radio_transceiver',[0,1,12]],micro:['industrial_microscope',[1]],gen:['portable_generator'],laptop:['classic_laptop'],v_comp:['seadogs_compass'],v_case:['cigarette_case',[1]],v_gob:['brass_goblets'],v_book:['book_encyclopedia_set_01'],v_dag:['ornate_medieval_dagger'],v_tea:['tea_set_01'],v_clock:['mantel_clock_01'],v_vase:['antique_ceramic_vase_01'],v_lion:['lion_head'],v_inst:['vintage_spacecraft_instrument'],v_paint:['fancy_picture_frame_01'],v_bust:['marble_bust_01'],v_moon:['moon_rock_01'],v_kat:['antique_katana_01']};
+const PHZ={food_ccake:.16,food_scake:.16,food_banana:.2,v_book:.42,v_tea:.5,v_gob:.3};// 大きすぎる模型の最大寸法(m)
 const QM={bandages:['Q/survival_pack/Bandages',.09],water:['Q/survival_pack/WaterBottle_1',.24],battery:['Q/survival_pack/Battery_Small',.07],phone:['Q/survival_pack/Phone',.15],radio:['Q/survival_pack/Radio',.24],backpack:['Q/survival_pack/Backpack',.5],gear:['Q/cyberpunk_pack/Collectible_Gear',.09]};
 const SM={scope1:'scope-1',scope2:'scope-2',scope3:'scope-3',sil1:'silencer-1',sill:'silencer-long',sils:'silencer-short',grip:'grip',bipod:'bipod',flash:'flashlight',stock:'stock'};
 const gunMat=patch(new T.MeshStandardMaterial({vertexColors:true,metalness:.62,roughness:.46}),{key:'gun'});
 const pm=(c,o={})=>patch(new T.MeshStandardMaterial({color:c,roughness:.7,metalness:.1,...o}));
 const cg=(g,c)=>{const n=g.attributes.position.count,a=new Float32Array(n*3),k=new T.Color(c);for(let i=0;i<n;i++){a[i*3]=k.r;a[i*3+1]=k.g;a[i*3+2]=k.b;}g=g.index?g.toNonIndexed():g;const m=g.attributes.position.count,b=new Float32Array(m*3);for(let i=0;i<m;i++){b[i*3]=k.r;b[i*3+1]=k.g;b[i*3+2]=k.b;}g.deleteAttribute('uv');g.setAttribute('color',new T.BufferAttribute(b,3));return g;};
 const Bx=(w,h,d,x=0,y=0,z=0,c=0x777777,ry=0,rz=0)=>cg(new T.BoxGeometry(w,h,d).rotateZ(rz).rotateY(ry).translate(x,y,z),c),Cy=(r,h,x=0,y=0,z=0,c=0x777777,ax='y',r2=r,s=12)=>{const g=new T.CylinderGeometry(r2,r,h,s);if(ax==='x')g.rotateZ(PI/2);if(ax==='z')g.rotateX(PI/2);return cg(g.translate(x,y,z),c);},To=(r,t,x,y,z,c,rx=PI/2)=>cg(new T.TorusGeometry(r,t,6,18).rotateX(rx).translate(x,y,z),c);
+/* アボカドの種: 果肉の中に置き, すくうと現れる */
+function foPit(geo){geo.computeBoundingBox();const b=geo.boundingBox,s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),R=Math.min(s.x,s.z)*.29;
+  const g=new T.SphereGeometry(R,24,18),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.035*Math.sin(x/R*5+y/R*3)*Math.sin(z/R*4);p.setXYZ(i,x*n,y*n*1.12,z*n);}g.computeVertexNormals();
+  const q=new T.Mesh(g,foPit.m=foPit.m||pm(0x6b3d1c,{roughness:.38}));q.position.set(c.x,b.min.y+s.y*.38,c.z);q.userData.sh=1;return q;}
+/* 部分破壊: 食べ物ごとの削れ方。seed で毎回ばらつく。削れた面は中身の色
+   end=端からかじる / core=周りをかじって芯が残る / wedge=扇形に切り取る / scoop=上からすくう */
+function foBite(root,e,seed=1){root.traverse(m=>{if(!m.isMesh||m.name!=='eat')return;const U=m.userData,q=Math.round(clamp(e,0,1)*24),key=q+':'+seed;if(U.key===key)return;U.key=key;
+  if(!U.g0){U.g0=m.geometry;U.m0=m.material;}if(U.cut){U.cut.dispose();U.cut=null;}m.visible=q<24;
+  if(!q){m.geometry=U.g0;m.material=U.m0;return;}
+  U.g0.computeBoundingBox();const b=U.g0.boundingBox,c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),f=q/24,r=RNG(((seed*2654435761)>>>0)%999983+1),rr=(a,z)=>a+r()*(z-a),st=U.style||'end';
+  const L=s.x>=s.z?0:2,O=2-L,len=L?s.z:s.x,wid=L?s.x:s.z,side=r()<.5?-1:1;/* L: 長い向き */
+  let clip;
+  if(st==='end'){const hol=Array.from({length:7},()=>({o:rr(-.55,.55)*wid,y:rr(b.min.y,b.max.y),R:rr(.14,.34)*Math.max(wid,s.y),d:rr(.05,.16)*len}));
+    clip=p=>{const u=(p[L]-(L?c.z:c.x))*side,o=p[O]-(O?c.z:c.x);let d=0;for(const h of hol){const k=1-((o-h.o)**2+(p[1]-h.y)**2)/h.R**2;if(k>0)d=Math.max(d,h.d*Math.sqrt(k));}
+      const lim=len/2-len*f-d;if(u<=lim)return null;const v=p.slice();v[L]=(L?c.z:c.x)+side*Math.max(-len/2,lim);return v;};}
+  else if(st==='core'){const a0=rr(0,6.28),N=9,B=Array.from({length:N},(_,i)=>({a:a0+i*2.4+rr(-.5,.5),y:c.y+rr(-.16,.16)*s.y,w:rr(.65,1.05),h:rr(.26,.42)*s.y,d:rr(.55,.8)})).slice(0,Math.ceil(f*N));
+    clip=p=>{const x=p[0]-c.x,z=p[2]-c.z,R=Math.hypot(x,z),a=Math.atan2(z,x);let lim=1e9;for(const h of B){const da=Math.atan2(Math.sin(a-h.a),Math.cos(a-h.a)),k=1-(da/h.w)**2-((p[1]-h.y)/h.h)**2;if(k>0)lim=Math.min(lim,s.x/2*(1-h.d*Math.pow(k,.4)));}
+      return R>lim?[c.x+x*lim/R,p[1],c.z+z*lim/R]:null;};}
+  else if(st==='wedge'){const a0=rr(0,6.28),span=6.283*f,j=rr(0,9);
+    clip=p=>{const x=p[0]-c.x,z=p[2]-c.z,R=Math.hypot(x,z),n=.09*Math.sin(R/s.x*23+j)+.07*Math.sin(p[1]/s.y*11+j*2);const d=((Math.atan2(z,x)-a0-n)%6.2832+6.2832)%6.2832;
+      if(d>=span)return null;const a=a0+n+(d<span/2?0:span);return[c.x+Math.cos(a)*R,p[1],c.z+Math.sin(a)*R];};}
+  else{const N=10,B=Array.from({length:N},()=>({x:c.x+rr(-.32,.32)*s.x,z:c.z+rr(-.32,.32)*s.z,R:rr(.2,.34)*Math.max(s.x,s.z),d:rr(.45,.8)*s.y})).slice(0,Math.ceil(f*N));
+    clip=p=>{let lim=b.max.y-s.y*Math.max(0,f-.6)*1.5;for(const h of B){const k=1-((p[0]-h.x)**2+(p[2]-h.z)**2)/h.R**2;if(k>0)lim=Math.min(lim,b.max.y-h.d*Math.sqrt(k));}
+      return p[1]>lim?[p[0],Math.max(b.min.y+s.y*.12,lim),p[2]]:null;};}
+  const g=U.g0.index?U.g0.toNonIndexed():U.g0,K=Object.keys(g.attributes),P_=K.indexOf('position'),N_=K.indexOf('normal'),step=Math.max(s.x,s.y,s.z)/14,out=[[],[]];
+  const vert=i=>K.map(k=>{const a=g.attributes[k];return Array.from({length:a.itemSize},(_,j)=>a.getComponent(i,j));});
+  const len2=(a,d)=>Math.hypot(...a[P_].map((v,i)=>v-d[P_][i])),mid=(a,d)=>a.map((v,i)=>v.map((x,j)=>(x+d[i][j])/2));
+  const tri=(a,d,h,lv)=>{const E=[len2(a,d),len2(d,h),len2(h,a)],mx=Math.max(...E);
+    if(lv<7&&mx>step){const i=E.indexOf(mx);if(i===1)[a,d,h]=[d,h,a];if(i===2)[a,d,h]=[h,a,d];const o=mid(a,d);tri(a,o,h,lv+1);tri(o,d,h,lv+1);return;}
+    let hit=0;const V=[a,d,h].map(v=>{const p=clip(v[P_]);if(!p)return v;hit++;const w=v.slice();w[P_]=p;return w;});out[hit?1:0].push(...V);};
+  for(let i=0,n=g.attributes.position.count;i<n;i+=3)tri(vert(i),vert(i+1),vert(i+2),0);
+  const ng=new T.BufferGeometry(),all=out[0].concat(out[1]);
+  K.forEach((k,i)=>ng.setAttribute(k,new T.Float32BufferAttribute(all.flatMap(v=>v[i]),g.attributes[k].itemSize)));
+  ng.computeVertexNormals();if(N_>=0)out[0].forEach((v,j)=>ng.attributes.normal.setXYZ(j,...v[N_]));
+  ng.addGroup(0,out[0].length,0);ng.addGroup(out[0].length,out[1].length,1);
+  const col=U.flesh||0xf1dfae,FL=foBite.fl=foBite.fl||{};FL[col]=FL[col]||pm(col,{roughness:.6,side:T.DoubleSide});m.material=[Array.isArray(U.m0)?U.m0[0]:U.m0,FL[col]];
+  ng.computeBoundingSphere();m.geometry=U.cut=ng;});}
 function procM(){const S=(k,gs,met=.3,ro=.6)=>{const g=mergeGeometries(gs);g.computeBoundingBox();const b=g.boundingBox;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.computeBoundingBox();M[k]={geo:g,mat:patch(new T.MeshStandardMaterial({vertexColors:true,metalness:met,roughness:ro})),size:g.boundingBox.getSize(V3())};};
   const r=RNG(77);const rr=(n,f)=>Array.from({length:n},(_,i)=>f(i));
   S('x_strap',[To(.05,.012,0,.02,0,0x3a3b30),Bx(.09,.02,.03,.02,.035,.03,0x2a2a26),Cy(.006,.1,0,.05,0,0x99958a,'x')],.1,.9);S('x_planks',[Bx(.3,.012,.035,0,.01,0,0x9a7b55),Bx(.3,.012,.035,0,.025,.01,0x8a6c48,.06),Bx(.04,.035,.045,-.08,.02,0,0xb8b0a0),Bx(.04,.035,.045,.08,.02,0,0xb8b0a0)],0,.9);
@@ -1325,7 +1369,7 @@ function gunGroup(it){ // 銃身 = +x
   if(gl)g.userData.hg.copy(gl.hg);
   return g;}
 function itemMesh(k,it){const d=I[k];if(!d)return null;if(k==='water'){const w=foWater();w.traverse(q=>{q.userData.sh=1;});return w;}if(d.cat==='gun'){const g=gunGroup(it||{k,g:{att:{}}});g.rotation.x=PI/2;g.position.y=.03;const w=new T.Group();w.add(g);return w;}if(d.cat==='ammo'&&!d.m)return ammoBox(d);if(d.cat==='ammo'){const w=new T.Group(),o=mesh(d.m);o.rotation.z=PI/2;o.position.y=.021;o.userData.sh=1;w.add(o);return w;}const m=M[d.m];if(!m){loadM(d.m);const b=new T.Mesh(new T.BoxGeometry(.12,.08,.1).translate(0,.04,0),pm(0x6a6455));b.userData.wait=d.m;return b;}
-  const o=mesh(d.m);if(SM[d.m])o.scale.setScalar(.172);if(d.tint&&!Array.isArray(o.material)){o.material=o.material.clone();patch(o.material);o.material.color.set(d.tint);}o.userData.sh=1;const w=new T.Group();w.add(o);if(k==='milk')foMilk(w);
+  const o=mesh(d.m);if(d.bite){o.name='eat';o.userData.sh=1;o.userData.flesh=d.flesh;o.userData.style={apple:'core',avocado:'scoop',ccake:'wedge',scake:'wedge'}[k]||'end';const g=new T.Group();g.add(o);if(k==='avocado')g.add(foPit(o.geometry));if(it&&it.s!==undefined&&d.uses)foBite(g,1-it.s/d.uses,it.u||1);return g;}if(SM[d.m])o.scale.setScalar(.172);if(d.tint&&!Array.isArray(o.material)){o.material=o.material.clone();patch(o.material);o.material.color.set(d.tint);}o.userData.sh=1;const w=new T.Group();w.add(o);if(k==='milk')foMilk(w);
   const b=m.geo.boundingBox,h=b.max.y-b.min.y;if(h>.45&&['machete','bat','hatchet','sledge','crowbar','wrench','stick'].includes(d.m)){o.rotation.z=PI/2;o.position.y=Math.max(.02,(b.max.x-b.min.x)/2);o.position.x=h/2;}else if(SM[d.m])o.position.y=.03;return w;}
 const CALC={p9:0xb99a4e,p45:0xa8824a,m357:0xc0b490,r556:0x5d7a4a,r545:0x7a4a3a,r762:0x8a6a3a,r308:0x4a5a78,g12:0x9a3324,g40:0xb08a2a};
 const abx={};function ammoBox(d){const k=d.cal;if(!abx[k]){const g=mergeGeometries([Bx(.1,.055,.07,0,.028,0,0x8a8068),Bx(.102,.022,.072,0,.028,0,CALC[k]),Bx(.09,.004,.06,0,.057,0,0x5a5344)]);abx[k]={g,m:patch(new T.MeshStandardMaterial({vertexColors:true,roughness:.85}))};}const m=new T.Mesh(abx[k].g,abx[k].m);m.userData.sh=1;m.castShadow=true;return m;}
@@ -1560,7 +1604,7 @@ function updOptic(s,lm){SCP.on=0;const u=vmG&&vmG.userData,o=u&&u.opt;if(!o||!u.
   // 目のずれを瞳径で割る。視野の動きも含めて軸が合っていれば 0
   lensU.e.value.set(v.dot(SCP.R),v.dot(SCP.U)).multiplyScalar(1/.0125);lensU.pd.value=clamp(l/o.D,.75,9);
   const M_=P.mag||4;SCP.M=M_;SCP.T=o.T;lensU.T.value=o.T;lensU.M.value=M_;SCP.on=P.ads>.35&&sdOn()<.5?1:0;}
-function drawScope(){if(!SCP.on||!vm.visible||P.dead||FC.on)return;const N=[224,320,448,720,1024][OPT.q+2];if(!SCP.rt||SCP.rt.width!==N){SCP.rt&&SCP.rt.dispose();SCP.rt=new T.WebGLRenderTarget(N,N,{type:T.HalfFloatType,samples:OPT.q>0?4:0});lensU.t.value=SCP.rt.texture;SCP.n=0;}
+function drawScope(){if(!SCP.on||!vm.visible||P.dead||FC.on)return;const N=[224,320,448,720,1024][OPT.q+2];if(!SCP.rt||SCP.rt.width!==N){SCP.rt&&SCP.rt.dispose();SCP.rt=new T.WebGLRenderTarget(N,N,{type:T.HalfFloatType,samples:OPT.q>1?4:0});lensU.t.value=SCP.rt.texture;SCP.n=0;}
   if(OPT.q<=0&&SCP.n++%2)return;const c=SCP.cam;c.fov=2*Math.atan(SCP.T/SCP.M)*180/PI;c.position.copy(cam.position);c.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(SCP.R,SCP.U,_oA.copy(SCP.S).negate()));c.updateProjectionMatrix();c.updateMatrixWorld();
   const a=arms&&arms.g.visible;vm.visible=false;if(arms)arms.g.visible=false;R3.setRenderTarget(SCP.rt);lvRender(scene,c);vm.visible=true;if(arms)arms.g.visible=a;}
 /* --- レーザー: 照射口から当たった所まで。空気中の筋は埃と煙でだけ見える --- */
@@ -2603,7 +2647,7 @@ const armOut=(b=0,x=0,y=0)=>({...fHand('l',[.17+x,-.125+y+b,-.47],[.95,.2,-.2],[
 function foreArm(){const B=arms.b,a=B.lowerarm_l.getWorldPosition(V3()),b=B.hand_l.getWorldPosition(V3());FH.g.updateWorldMatrix(true,false);const m=FH.g.matrixWorld.clone().invert();a.applyMatrix4(m);b.applyMatrix4(m);return[a,b,b.clone().sub(a).normalize()];}
 const ring=(o,A,t,r,h)=>{const p=A[0].clone().lerp(A[1],t);fShow(o,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(V3(0,1,0),A[2]);o.scale.set(r,h,r);};
 /* 戻り値: 右手の目標 (左手は先に決めて腕へ反映済み) */
-function fUse(k,r,T_,dt){const Pz=props_(),t=G.t,kd=FKIND[k]||'wrap',I_=fItem(k),br=Math.sin(t*2.1)*.003,S=.5-.5*Math.cos(PI*clamp(r*9,0,1)),E=.5-.5*Math.cos(PI*clamp((1-r)*9,0,1)),up=Math.min(S,E),dn=(1-up)*-.4;let L=null,Rr=null;const setL=g=>{L=g;fApply('l',g,dt);};const C=FH.cv=[0,0,0];
+function fUse(k,r,T_,dt){const Pz=props_(),t=G.t,kd=I[k].bite?'bite':FKIND[k]||'wrap',I_=fItem(k),br=Math.sin(t*2.1)*.003,S=.5-.5*Math.cos(PI*clamp(r*9,0,1)),E=.5-.5*Math.cos(PI*clamp((1-r)*9,0,1)),up=Math.min(S,E),dn=(1-up)*-.4;let L=null,Rr=null;const setL=g=>{L=g;fApply('l',g,dt);};const C=FH.cv=[0,0,0];
   if(kd==='drink'){const th=k==='thermos',h=I_.h,op=kf(r,.1,0,.26,1),lift=kf(r,.3,0,.44,1,.8,1,.92,0),gp=lift>.9?Math.pow(Math.abs(Math.sin((r-.44)*T_*4.6)),2):0,tl=lift*(1.75+kf(r,.44,0,.8,.5))+gp*.05;
     // 口元: 飲み口が画面の下端の手前へ来るように, 傾けた軸に沿って置く
     const base=[lerp(-.06,-.005,lift),lerp(-.19,-.17,lift)+dn+br+gp*.006,lerp(-.46,-.15,lift)],ax=[0,Math.cos(tl),Math.sin(tl)],o=lift*(h*.5+.012);const m=fShow(I_.m,base[0]-ax[0]*o,base[1]-ax[1]*o,base[2]-ax[2]*o,tl,lerp(.15,0,lift),lerp(-.1,0,lift));m.updateMatrix();setL(onObj(m,fGrip('l',I_.s,k,[0,-h*.06,0],[.3,.2,-1],[1,0,.3])));
@@ -2611,6 +2655,10 @@ function fUse(k,r,T_,dt){const Pz=props_(),t=G.t,kd=FKIND[k]||'wrap',I_=fItem(k)
     if(r<.3){const q=kf(r,.05,0,.1,1,.24,1,.3,0),a=.6;Rr=fPinch('r',[cx.x+lerp(.24,.0,q),cx.y+lerp(-.3,.004,q),cx.z+lerp(.1,.0,q)],[-.75+tw*.4,.12,-.6-tw],[-.45,-.7,-.35+tw]);}
     /* 蓋: ひねって緩め, 持ち上がり, 右手と一緒に外れる */{const lo=kf(r,.1,0,.24,1)*.007,q=r<.24?1:kf(r,.24,1,.3,0);if(r<.32){const u=V3(0,1,0).applyQuaternion(m.quaternion),c=fShow(kt?kt.lid:Pz.cap,cx.x+u.x*lo+lerp(.24,0,q),cx.y+u.y*lo+lerp(-.3,0,q),cx.z+u.z*lo+lerp(.1,0,q));c.quaternion.copy(m.quaternion);if(kt)c.quaternion.multiply(kt.lq);c.rotateY(-kf(r,.1,0,.24,1)*5+tw);}}
     C[0]=lift*.13+gp*.012;C[1]=0;cue(r,.13,()=>SND.click(null));cue(r,.2,()=>SND.click(null));for(let i=0;i<4;i++)cue(r,.46+i*.09,()=>SND.gulp1());cue(r,.9,()=>SND.clack(null,.25));}
+  else if(kd==='bite'){const d=I[k],left=P.use&&P.use.it.s!==undefined?P.use.it.s:d.uses,lv=(left-clamp((r-.45)/.2,0,1))/d.uses,bt=kf(r,.2,0,.45,1,.65,1,.9,0);
+    const m=fShow(I_.m,-.07+bt*.06,-.19+dn+br+bt*.09,-.43+bt*.08,.45,.25,0);foBite(m,1-lv,P.use?P.use.it.u:1);
+    setL(fHand('l',[m.position.x-.01,m.position.y-.05,m.position.z+.02],[.6,.1,-1],[0,1,0],.35));
+    cue(r,.5,()=>SND.wrapS());}
   else if(kd==='can'){const h=I_.h,sm=k==='sardine',n=3,op=kf(r,.1,0,.22,1),c=clamp((r-.3)/.6,0,.9999)*n,w=c%1,bt=r>.3&&r<.9?kf(w,0,0,.2,0,.48,1,.62,1,.95,0):0;const m=fShow(I_.m,-.07,-.185+dn+br-bt*.015,-.45,.5,.25,.12);m.updateMatrix();setL(onObj(m,fGrip('l',I_.s,k,[0,sm?0:-h*.05,0],sm?[.45,.1,-1]:[.3,.15,-1],sm?[.55,.83,0]:[1,0,.3])));
     const kt=I_.kt,top=V3(0,h/2,0).applyQuaternion(m.quaternion).add(m.position),lv=r<.3?1:1-(Math.floor(c)+(w>.17?1:0))/n*.86;if(kt)kt.set(op,lv);
     if(r<.27){const q=kf(r,.03,0,.1,1,.22,1,.27,0),pl=op;Rr=fPinch('r',[top.x+lerp(.24,.012,q)+pl*.035,top.y+lerp(-.3,.004,q)+pl*.045,top.z+lerp(.1,.01,q)+pl*.03],[-.75,.05+pl*.5,-.6],[-.4,-.75,-.3],{...PIN,middle:[1.2,1.4,.8]});if(kt){/* 引き手を起こし, 奥から手前へ蓋をめくり取る */const R=sm?I_.w*.42:I_.s.r*.9,hd=Math.min(1,pl*1.35),a=hd*1.35,sg=sm?1:-1,ax=sm?V3(1,0,0):V3(0,0,1),L0=kt.lp.clone();const hinge=L0.clone().add(ax.clone().multiplyScalar(-R*(sm?1:1)));const out=kf(r,.205,0,.27,1),q_=new T.Quaternion().setFromAxisAngle(sm?V3(0,0,1):V3(-1,0,0),a),p_=L0.clone().sub(hinge).applyQuaternion(q_).add(hinge).applyQuaternion(m.quaternion).add(m.position);fShow(kt.lid,p_.x+out*.26,p_.y+out*(.05-out*.36),p_.z+out*.08);kt.lid.quaternion.copy(m.quaternion).multiply(q_);kt.lid.visible=out<.98;}else if(r>.12&&r<.26){const l=fShow(Pz.lid,top.x+pl*.03,top.y+.003+pl*.035,top.z+pl*.02);l.quaternion.copy(m.quaternion);l.rotateZ(-pl*1.25);l.scale.setScalar(sm?1.1:I_.s.r/.036);}cue(r,.13,()=>SND.click(null));cue(r,.17,()=>SND.can());}
@@ -3382,7 +3430,12 @@ function lockP(){try{const r=cv.requestPointerLock({unadjustedMovement:true});if
 let lastC=null,buildQ=[];function updChunks(now){const cx=Math.floor(P.x/CS),cz=Math.floor(P.z/CS),k=ck(cx,cz);if(lastC!==k){lastC=k;const R_=FC.on?FC.R:OPT.q<0?1:2;buildQ=[];for(let i=-R_;i<=R_;i++)for(let j=-R_;j<=R_;j++){const q=ck(cx+i,cz+j);if(!views.has(q))buildQ.push([i*i+j*j,cx+i,cz+j]);}const O=lkOf(P.x,P.z),oc=O&&Math.max(Math.abs(O.cx-cx),Math.abs(O.cz-cz))<=1?[O.cx+(O.ug?-UO:UO),O.cz]:null;if(oc){for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(!views.has(ck(oc[0]+i,oc[1]+j)))buildQ.push([i||j?6+i*i+j*j:1.5,oc[0]+i,oc[1]+j]);skyOther(oc[0],oc[1]);}else if(SK2)SK2=null;buildQ.sort((a,b)=>a[0]-b[0]);for(const[q,v]of[...views])if((Math.abs(v.c.cx-cx)>R_+1||Math.abs(v.c.cz-cz)>R_+1)&&!(oc&&Math.abs(v.c.cx-oc[0])<2&&Math.abs(v.c.cz-oc[1])<2))dropView(q);skyMap(cx,cz,FC.on?FC.R:2);
     if(chunks.size>420){const ps=[P,...Object.values(NET.pl).filter(p=>p.on)];for(const[q,c]of chunks)if(!views.has(q)&&ps.every(p=>Math.abs(c.cx-Math.floor(p.x/CS))>6||Math.abs(c.cz-Math.floor(p.z/CS))>6)){chunks.delete(q);}_lc=null;_lx=1e9;}
     const c=getChunk(cx,cz);const big=OUT(c.bi)?.7:c.bi==='mall'||c.bi==='metro'?2.4:c.bi==='fact'?2.6:c.bi==='depot'||c.bi==='data'?1.8:c.bi==='under'?1.4:1;SND.room(big,OUT(c.bi)?.22:.5);P.bi=BI[c.bi].n;}
-  let n=now?99:FC.on?Math.min(4,1+FC.R>>1):1;while(buildQ.length&&n-->0){const[,x,z]=buildQ.shift();if(!views.has(ck(x,z)))buildChunkView(getChunk(x,z));}}
+  let n=now?99:FC.on?Math.min(4,1+FC.R>>1):1;
+  if(now){while(buildQ.length&&n-->0){const[,x,z]=buildQ.shift();if(!views.has(ck(x,z)))buildChunkView(getChunk(x,z));}}
+  else{/* 時間分割: 生成(getChunk)とメッシュ構築(buildChunkView)を別フレームに分け, 1フレームあたりの重さを抑える */
+    let b=0;while(buildQ.length&&b<n){const[,x,z]=buildQ[0],k=ck(x,z);if(views.has(k)){buildQ.shift();continue;}buildChunkView(chunks.get(k)||getChunk(x,z));buildQ.shift();b++;}
+    for(let i=0;i<n&&i<buildQ.length;i++){const[,x,z]=buildQ[i];if(!chunks.has(ck(x,z)))getChunk(x,z);}
+  }}
 function updDoors(dt){for(const{c}of views.values()){if(c.fxv)vtSee(c);if(!c.dv)continue;for(const p of c.dv){const u=p.userData,s=doorsOpen.get(u.d.id)||0;u.m.visible=s!==2;if(u.m.userData.lk)u.m.userData.lk.material=gone.has('L'+u.d.id)?vtMat.g:vtMat.r;const t=s===1?1.45:0;if(Math.abs(u.a-t)>.002){u.a=damp(u.a,t,7,dt);p.rotation.y=u.a;p.updateMatrixWorld(true);}}}}
 const lampF_=(l,t)=>{if(!l.fl)return 1;return(Math.sin(t*23+l.s)*Math.sin(t*7.3+l.s*2)>-.35?1:.1);};
 function updLights(dt){sun.target.position.set(P.x,0,P.z);sun.position.copy(sun.target.position).addScaledVector(SUNV,60);const st=1.5;sun.target.position.x=Math.round(P.x/st)*st;sun.target.position.z=Math.round(P.z/st)*st;sun.position.copy(sun.target.position).addScaledVector(SUNV,60);sun.target.updateMatrixWorld();skyM.position.copy(cam.position);
@@ -4988,7 +5041,7 @@ class OuRig{constructor(v){this.v=v;this.b=v.b.b;this.B=gyBind();v.g.updateMatri
   const D1=yMap(V3(s,0,0),o0,E,pp),eu=e2.clone().normalize(),o1=pp.clone().addScaledVector(eu,-pp.dot(eu));let D2=yMap(V3(s,0,0),o0,e2,o1);const r=DE.clone().multiply(D2.clone().invert()),t=wrapA(2*Math.atan2(r.x*eu.x+r.y*eu.y+r.z*eu.z,r.w));D2=new T.Quaternion().setFromAxisAngle(eu,t*.6).multiply(D2);
   const mix=(n,D)=>this.set(n,this.q(n).slerp(D.multiply(B[n].q),k));mix(ua,D1);mix(la,D2);mix(ha,DE);}}
 const ouCue=(v,r,t,f)=>{if(v.or<t&&r>=t)f();};
-function usePose(v,k,dt){const T_=(I[k]&&I[k].t)||3;if(v.ouk!==k){v.ouk=k;v.ot=0;v.or=0;}v.ot+=dt;const r=Math.min(v.ot/T_,.999),kd=FKIND[k]||'wrap',R=new OuRig(v),it=ouItem(v,k);for(const n in v.op||{})v.op[n].visible=false;if(!it)return'';const kt=it.kt;if(kt){kt.lid.visible=false;if(kt.load)kt.load.visible=false;}const m=it.m;m.visible=true;const up=Math.min(clamp(r*8,0,1),clamp((1-r)*8,0,1)),K_=up*up*(3-2*up),t=G.t+(v.x*7%6),X=a=>new T.Quaternion().setFromEuler(new T.Euler(a,0,0)),P0=()=>V3(v.x,1.5,v.z),hr=Math.max(.018,Math.min(it.w,it.d)/2);let fl='grab',fr='grab';
+function usePose(v,k,dt){const T_=(I[k]&&I[k].t)||3;if(v.ouk!==k){v.ouk=k;v.ot=0;v.or=0;}v.ot+=dt;const r=Math.min(v.ot/T_,.999),kd=I[k].bite?'bite':FKIND[k]||'wrap',R=new OuRig(v),it=ouItem(v,k);for(const n in v.op||{})v.op[n].visible=false;if(!it)return'';const kt=it.kt;if(kt){kt.lid.visible=false;if(kt.load)kt.load.visible=false;}const m=it.m;m.visible=true;const up=Math.min(clamp(r*8,0,1),clamp((1-r)*8,0,1)),K_=up*up*(3-2*up),t=G.t+(v.x*7%6),X=a=>new T.Quaternion().setFromEuler(new T.Euler(a,0,0)),P0=()=>V3(v.x,1.5,v.z),hr=Math.max(.018,Math.min(it.w,it.d)/2);let fl='grab',fr='grab';
  /* 首: 飲む時は上を向き, 食べる時は匙へ少し寄せる。それ以外は手元を見る */
  let lift=0,bt=0,nk=.34;if(kd==='drink'){lift=kf(r,.28,0,.42,1,.82,1,.93,0);nk=lerp(.22,-.5-.16*kf(r,.42,0,.8,1),lift);}else if(kd==='pills'){lift=kf(r,.46,0,.58,1,.78,1,.92,0);nk=lerp(.36,-.42,lift);}else if(kd==='can'){const w=(clamp((r-.3)/.6,0,.9999)*3)%1;bt=r>.3&&r<.9?kf(w,0,0,.2,0,.46,1,.62,1,.95,0):0;nk=.36-.1*bt+(w>.6&&r>.35?Math.sin(t*14)*.03:0);}
  if(kd==='drink'||kd==='pills')R.rot('spine_03',X(-.1*lift),K_);R.rot('neck_01',X(nk*.45),K_);R.rot('Head',X(nk*.6),K_);
@@ -5000,6 +5053,7 @@ function usePose(v,k,dt){const T_=(I[k]&&I[k].t)||3;if(v.ouk!==k){v.ouk=k;v.ot=0
   if(r<.33||r>.9){R.hand('r',S(-.2,-.24,.16).lerp(top.clone().add(V3(0,.012,0)),cp),[.8,-.35,.25+tw],[.3,-1,-.1],PR,K_,.105,.02);const cp_=kt?(kt.lid.visible=true,kt.lid):ouP(v,'cap'),t0=kt?kt.lp.clone().applyQuaternion(m.quaternion).add(m.position):top;put_(cp_,r<.25||r>.93?t0:S(-.2,-.24,.16).lerp(t0,cp),u);if(kt)cp_.quaternion.multiply(kt.lq);}if(kt)kt.set(1,1-.8*kf(r,.46,0,.84,1),lift);
   else R.hand('r',S(-.2,-.26,.14),[.45,-.3,.8],[.6,-.5,-.2],PR,K_*.8);
   for(let i=0;i<4;i++)ouCue(v,r,.46+i*.09,()=>SND.gulp1(P0()));ouCue(v,r,.13,()=>SND.click(P0()));}
+ else if(kd==='bite'){const bt=kf(r,.2,0,.45,1,.65,1,.9,0),c=S(.05,-.05,.27).lerp(mo,bt);put_(m,c,V3(0,1,0));foBite(m,.3*clamp((r-.45)/.2,0,1));R.hand('l',c.clone().add(V3(0,-.04,0)),[-.6,.1,.7],[0,1,0],PL,K_,.075,.01);}
  else if(kd==='can'){const sm=k==='sardine',c=S(.06,-.05+Math.sin(t*2)*.003,.27),u=V3(-.06,1,-.22-.1*bt).normalize();put_(m,c,u,.3);if(sm)R.hand('l',c.clone().add(V3(.01,-it.h/2,0)),[-.75,.1,.65],[0,1,0],PL,K_,.085,.014);else R.hand('l',c,[-.15,-.05,1],[-1,0,-.1],PL,K_,.075,hr+.006);
   const top=c.clone().addScaledVector(u,it.h/2),cc_=clamp((r-.3)/.6,0,.9999)*3,lv=r<.3?1:1-(Math.floor(cc_)+(cc_%1>.17?1:0))/3*.86;if(kt)kt.set(1,lv);
   if(r<.28){const q=kf(r,.03,0,.1,1,.22,1,.28,0),pl=kf(r,.12,0,.22,1),g=S(-.2,-.24,.16).lerp(top.clone().add(V3(-.02-pl*.03,.015+pl*.05,0)),q);R.hand('r',g,[.85,-.35+pl*.4,.2],[.2,-1,-.1],PR,K_,.105,.018);if(kt||r>.12){const l=put_(kt?(kt.lid.visible=true,kt.lid):ouP(v,'lid'),r<.22?top.clone().add(V3(-pl*.03,.003+pl*.04,0)):g,u);l.rotateZ(pl*1.2);}ouCue(v,r,.17,()=>SND.can(P0()));}
@@ -5182,7 +5236,7 @@ function mimSeeEm(e,ps){for(const q of ps){const s=q.id===G.me?P:NET.pl[q.id];if
   if(G.t>e.mr_.t){e.mn_=n;if(e.mr_.go&&e.mr_.k){mimEm(e,e.mr_.k,dn2(e.mr_)?60:undefined);e.act_.fo=e.mr_.dn?q.id:undefined;e.act_.to=q.id;return true;}}}return false;}
 const dn2=m=>m.dn;
 function mimLife(e,ps,p,d,a,dt){const st=(fc,s=0)=>{e.st=s;return{x:0,z:0,sp:0,fc};};const m=e.act_;
- if(m){m.t+=dt;if(m.T&&m.t>m.T){if(m.k==='use'&&!FKIND[m.v].match(/can|drink/)){e.hp=Math.min(e.mh,e.hp+e.mh*.35);e.hb=0;}e.act_=null;e.am=null;act('stmz',{id:e.id});return null;}
+ if(m){m.t+=dt;if(m.T&&m.t>m.T){if(m.k==='use'&&!(FKIND[m.v]||'').match(/can|drink/)){e.hp=Math.min(e.mh,e.hp+e.mh*.35);e.hb=0;}e.act_=null;e.am=null;act('stmz',{id:e.id});return null;}
   if(m.k==='use'){/* 置いて行かれそうなら歩きながら続ける */if(d>9){e.st=1;return mimGo(e,p,1.25,null);}if(m.fc===undefined)m.fc=wrapA(a+rnd(-.8,.8));return st(m.fc);}
   if(m.fo!==undefined){const s=m.fo===G.me?P:NET.pl[m.fo];if(!s||!s.em)m.T=Math.min(m.T,m.t+rnd(.4,1.6)),m.fo=undefined;else if(s.em!==m.v&&EMK[s.em]?.d){const f=m.fo;mimEm(e,s.em,60);e.act_.fo=f;}}
   if(d>15&&!p.oth&&!p.dn||p.dn){mimStop(e);return null;}const q=m.to!==undefined&&ps.find(q=>q.id===m.to);if(EMK[m.v].d){if(m.fc===undefined)m.fc=q?Math.atan2(q.x-e.x,q.z-e.z):a;return st(m.fc,7);}return st(q?Math.atan2(q.x-e.x,q.z-e.z):m.fc??a);}
