@@ -2632,7 +2632,7 @@ function fHand(sd,p,f,n,c=.25,t){const k=HK[sd],[F,N]=fv(f,n),R=hQ(k,F,N),o=qv(R
 const PIN={index:[.75,.95,.45],middle:[.82,1.05,.5],ring:[1.05,1.25,.7],pinky:[1.15,1.35,.8],thumb:[.78,.5,.4,.12]};
 function fPinch(sd,tgt,f,n,a=PIN){if(sd==='r'){f=[f[0]*.5,f[1]*.6+.36,f[2]-.25];n=[n[0]-.6,n[1]*.45,n[2]*.6+.12];}const k=HK[sd],[F,N]=fv(f,n),R=hQ(k,F,N),o=qv(R,k.F.map((v,i)=>v*.115+k.N[i]*.068+k.T[i]*.02));return{p:tgt.map((v,i)=>v-o[i]),R,a};}
 /* 物を持つ手: 物の座標で一度だけ解き, 以後は物と一緒に動かす */
-const FHC=new Map();function fGrip(sd,s,key,c,f,n,o={}){const K=sd+key;let g=FHC.get(K);if(!g){handKin();const k=HK[sd],[F,N]=fv(f,n),R=hQ(k,F,N),D=s.cy?(x,y,z)=>{const d=Math.hypot(x,z)-s.r,h=Math.abs(y)-s.h/2;return Math.min(Math.max(d,h),0)+Math.hypot(Math.max(d,0),Math.max(h,0));}:(x,y,z)=>boxD({c:[0,0,0],s:[s.w/2,s.h/2,s.d/2]},x,y,z);const p=approach(k,c,R,N,D,.14,.05);pushOut(k,p,R,D);g={p,R,a:fingers(k,p,R,D,o.lim)};FHC.set(K,g);}return g;}
+const FHC=new Map();function fGrip(sd,s,key,c,f,n,o={}){const K=sd+key;let g=FHC.get(K);if(!g){handKin();const k=HK[sd],[F,N]=fv(f,n),R=hQ(k,F,N),D=s.el?(x,y,z)=>{const a=s.w/2,b=s.h/2,c=s.d/2,k0=Math.hypot(x/a,y/b,z/c),k1=Math.hypot(x/a/a,y/b/b,z/c/c);return k1?k0*(k0-1)/k1:-Math.min(a,b,c);}:s.cy?(x,y,z)=>{const d=Math.hypot(x,z)-s.r,h=Math.abs(y)-s.h/2;return Math.min(Math.max(d,h),0)+Math.hypot(Math.max(d,0),Math.max(h,0));}:(x,y,z)=>boxD({c:[0,0,0],s:[s.w/2,s.h/2,s.d/2]},x,y,z);const p=approach(k,c,R,N,D,.14,.05);pushOut(k,p,R,D);g={p,R,a:fingers(k,p,R,D,o.lim)};FHC.set(K,g);}return g;}
 const onObj=(m,g)=>{const q=Q4(m.quaternion),w=qv(q,g.p);return{p:[m.position.x+w[0],m.position.y+w[1],m.position.z+w[2]],R:qm(q,g.R),a:g.a};};
 /* 小道具 */
 const fMat=(c,o)=>pm(c,{roughness:.6,...o});let fPr=null;const props_=()=>fPr=fPr||{
@@ -2654,6 +2654,12 @@ const armOut=(b=0,x=0,y=0)=>({...fHand('l',[.17+x,-.125+y+b,-.47],[.95,.2,-.2],[
 function foreArm(){const B=arms.b,a=B.lowerarm_l.getWorldPosition(V3()),b=B.hand_l.getWorldPosition(V3());FH.g.updateWorldMatrix(true,false);const m=FH.g.matrixWorld.clone().invert();a.applyMatrix4(m);b.applyMatrix4(m);return[a,b,b.clone().sub(a).normalize()];}
 const ring=(o,A,t,r,h)=>{const p=A[0].clone().lerp(A[1],t);fShow(o,p.x,p.y,p.z);o.quaternion.setFromUnitVectors(V3(0,1,0),A[2]);o.scale.set(r,h,r);};
 /* 戻り値: 右手の目標 (左手は先に決めて腕へ反映済み) */
+/* かじる側が口(+z)を向く回転。foBite と同じ乱数順で欠ける位置を求める */
+function foAim(k,I_,seed,f0,f1){const r=RNG(((seed*2654435761)>>>0)%999983+1),side=r()<.5?-1:1,st={apple:'core',avocado:'scoop',ccake:'wedge',scake:'wedge',pizza:'wedge'}[k]||'end';
+  if(st==='end')return I_.w>=I_.d?-side*PI/2:side>0?0:PI;
+  if(st==='scoop')return 0;
+  const a0=r()*6.28;if(st==='wedge')return a0+PI*(f0+f1)-PI/2;
+  const i0=Math.ceil(Math.round(f0*24)/24*9);let a=0;for(let i=0;i<=Math.min(i0,8);i++){a=a0+i*2.4+(r()-.5);r();r();r();r();}return a-PI/2;}
 function fUse(k,r,T_,dt){const Pz=props_(),t=G.t,kd=I[k].bite?'bite':FKIND[k]||'wrap',I_=fItem(k),br=Math.sin(t*2.1)*.003,S=.5-.5*Math.cos(PI*clamp(r*9,0,1)),E=.5-.5*Math.cos(PI*clamp((1-r)*9,0,1)),up=Math.min(S,E),dn=(1-up)*-.4;let L=null,Rr=null;const setL=g=>{L=g;fApply('l',g,dt);};const C=FH.cv=[0,0,0];
   if(kd==='drink'){const th=k==='thermos',h=I_.h,op=kf(r,.1,0,.26,1),lift=kf(r,.3,0,.44,1,.8,1,.92,0),gp=lift>.9?Math.pow(Math.abs(Math.sin((r-.44)*T_*4.6)),2):0,tl=lift*(1.75+kf(r,.44,0,.8,.5))+gp*.05;
     // 口元: 飲み口が画面の下端の手前へ来るように, 傾けた軸に沿って置く
@@ -2662,11 +2668,25 @@ function fUse(k,r,T_,dt){const Pz=props_(),t=G.t,kd=I[k].bite?'bite':FKIND[k]||'
     if(r<.3){const q=kf(r,.05,0,.1,1,.24,1,.3,0),a=.6;Rr=fPinch('r',[cx.x+lerp(.24,.0,q),cx.y+lerp(-.3,.004,q),cx.z+lerp(.1,.0,q)],[-.75+tw*.4,.12,-.6-tw],[-.45,-.7,-.35+tw]);}
     /* 蓋: ひねって緩め, 持ち上がり, 右手と一緒に外れる */{const lo=kf(r,.1,0,.24,1)*.007,q=r<.24?1:kf(r,.24,1,.3,0);if(r<.32){const u=V3(0,1,0).applyQuaternion(m.quaternion),c=fShow(kt?kt.lid:Pz.cap,cx.x+u.x*lo+lerp(.24,0,q),cx.y+u.y*lo+lerp(-.3,0,q),cx.z+u.z*lo+lerp(.1,0,q));c.quaternion.copy(m.quaternion);if(kt)c.quaternion.multiply(kt.lq);c.rotateY(-kf(r,.1,0,.24,1)*5+tw);}}
     C[0]=lift*.13+gp*.012;C[1]=0;cue(r,.13,()=>SND.click(null));cue(r,.2,()=>SND.click(null));for(let i=0;i<4;i++)cue(r,.46+i*.09,()=>SND.gulp1());cue(r,.9,()=>SND.clack(null,.25));}
-  else if(kd==='bite'){const d=I[k],left=P.use&&P.use.it.s!==undefined?P.use.it.s:d.uses,lv=(left-clamp((r-.45)/.2,0,1))/d.uses,bt=kf(r,.2,0,.45,1,.65,1,.9,0);
-    /* 大きい食品は遠め・傾け強めに持って縁を口元へ (ピザ28cm/バーガー12.5cm) */
-    const hp={pizza:[-.02,-.24,-.57,.85,.15,.07,.09,.06],burger:[-.06,-.19,-.45,.35,.25,.05,.09,.07]}[k]||[-.07,-.19,-.43,.45,.25,.06,.09,.08];
-    const m=fShow(I_.m,hp[0]+bt*hp[5],hp[1]+dn+br+bt*hp[6],hp[2]+bt*hp[7],hp[3],hp[4],0);foBite(m,1-lv,P.use?P.use.it.u:1);
-    setL(fHand('l',[m.position.x-.01,m.position.y-(k==='pizza'?.035:.05),m.position.z+.02],[.6,.1,-1],[0,1,0],.35));
+  else if(kd==='bite'){const d=I[k],left=P.use&&P.use.it.s!==undefined?P.use.it.s:d.uses,seed=P.use?P.use.it.u||1:1;
+    /* 持ち上げる → 口へ運ぶ → .5 で噛み切る → 引き離す → 咀嚼 */
+    const mo=kf(r,.22,0,.46,1,.54,1,.68,0),tug=kf(r,.5,0,.57,1,.66,0),chew=r>.62&&r<.92?Math.sin((r-.62)*T_*16):0;
+    const eaten=(d.uses-left+(r>=.5?1:0))/d.uses;
+    const yaw=foAim(k,I_,seed,(d.uses-left)/d.uses,(d.uses-left+1)/d.uses);
+    const round=['burger','pizza','cookie'].includes(k),two=k==='burger'||k==='pizza';
+    const reach=round?Math.max(I_.w,I_.d)/2:Math.abs(Math.sin(yaw))*I_.w/2+Math.abs(Math.cos(yaw))*I_.d/2;
+    const tilt=lerp(.45,k==='pizza'?.2:.12,mo);
+    const hold=k==='pizza'?[0,-.17,-.5]:[two?0:-.05,-.15,-.34],mouth=[0,-.078-I_.h*.25,-.068-reach];
+    const m=fShow(I_.m,lerp(hold[0],mouth[0],mo),lerp(hold[1],mouth[1],mo)-tug*.018+chew*.002+dn+br,lerp(hold[2],mouth[2],mo)-tug*.025,tilt-tug*.18,yaw,0);
+    foBite(m,eaten,seed);m.updateMatrix();
+    const sh=round?{cy:1,r:Math.max(I_.w,I_.d)/2,h:I_.h}:{el:1,w:I_.w,h:I_.h,d:I_.d};
+    /* 視点座標の向きを, 食べ物の座標へ直す (傾き→回転の逆順) */
+    const inv=v=>{const c=Math.cos(.15),n=Math.sin(.15),y=v[1]*c+v[2]*n,z=-v[1]*n+v[2]*c,C_=Math.cos(yaw),S_=Math.sin(yaw);return[v[0]*C_-z*S_,y,v[0]*S_+z*C_];};
+    const key=k+'_'+Math.round(yaw*5);
+    const grip=(sd,c,f,n)=>({...onObj(m,fGrip(sd,sh,key,inv(c),inv(f),inv(n))),rate:90});
+    if(two){const x=I_.w*.22;setL(grip('l',[-x,-I_.h*.15,I_.d*.04],[.35,.1,-1],[.8,.6,0]));Rr=grip('r',[x,-I_.h*.15,I_.d*.04],[-.35,.1,-1],[-.8,.6,0]);}
+    else setL(grip('l',[0,-I_.h*.12,0],[.45,.15,-1],[.75,.65,.05]));
+    C[0]=mo*.03+Math.abs(chew)*.006;C[1]=chew*.004;
     cue(r,.5,()=>SND.wrapS());}
   else if(kd==='can'){const h=I_.h,sm=k==='sardine',n=3,op=kf(r,.1,0,.22,1),c=clamp((r-.3)/.6,0,.9999)*n,w=c%1,bt=r>.3&&r<.9?kf(w,0,0,.2,0,.48,1,.62,1,.95,0):0;const m=fShow(I_.m,-.07,-.185+dn+br-bt*.015,-.45,.5,.25,.12);m.updateMatrix();setL(onObj(m,fGrip('l',I_.s,k,[0,sm?0:-h*.05,0],sm?[.45,.1,-1]:[.3,.15,-1],sm?[.55,.83,0]:[1,0,.3])));
     const kt=I_.kt,top=V3(0,h/2,0).applyQuaternion(m.quaternion).add(m.position),lv=r<.3?1:1-(Math.floor(c)+(w>.17?1:0))/n*.86;if(kt)kt.set(op,lv);
@@ -2711,7 +2731,7 @@ function fFist(q,tp,dt){const t=G.t,lo=clamp((FH.fi-3.2)*.6,0,1),run=P.spr||0,ba
 const FFIST={index:[1.45,1.72,1.05],middle:[1.5,1.74,1.08],ring:[1.52,1.74,1.08],pinky:[1.55,1.74,1.05],thumb:[-.21,.1,1.15,-.6]};
 const FHPOLE={r:V3(.5,-1,.1),l:V3(-.5,-1,.1)};
 /* 目標へ寄せて腕に反映する */
-function fApply(sd,g,dt,rate=24){let h=FH.h[sd];const s=sd==='l'?-1:1;if(!h)h=FH.h[sd]={p:[s*.24,-.62,-.24],R:g.R,a:JSON.parse(JSON.stringify(g.a))};const u=1-Math.exp(-rate*dt);h.p=h.p.map((v,i)=>v+(g.p[i]-v)*u);h.R=slerpQ(h.R,g.R,u);for(const n of FN)h.a[n]=h.a[n].map((v,i)=>v+((g.a[n][i]||0)-v)*u);const q=cam.quaternion,H=HD[sd],o=[H.p,H.R,H.a];H.p=h.p;H.R=h.R;H.a=h.a;H.dt=dt;handApply(arms.b,FH.g,sd,(g.pole||FHPOLE[sd]).clone().applyQuaternion(q));[H.p,H.R,H.a]=o;}
+function fApply(sd,g,dt,rate=g.rate||24){let h=FH.h[sd];const s=sd==='l'?-1:1;if(!h)h=FH.h[sd]={p:[s*.24,-.62,-.24],R:g.R,a:JSON.parse(JSON.stringify(g.a))};const u=1-Math.exp(-rate*dt);h.p=h.p.map((v,i)=>v+(g.p[i]-v)*u);h.R=slerpQ(h.R,g.R,u);for(const n of FN)h.a[n]=h.a[n].map((v,i)=>v+((g.a[n][i]||0)-v)*u);const q=cam.quaternion,H=HD[sd],o=[H.p,H.R,H.a];H.p=h.p;H.R=h.R;H.a=h.a;H.dt=dt;handApply(arms.b,FH.g,sd,(g.pole||FHPOLE[sd]).clone().applyQuaternion(q));[H.p,H.R,H.a]=o;}
 /* 毎フレーム。戻り値 1 なら銃の手は動かさない */
 function fhTick(dt,us){for(const o of FH.g.children)o.visible=false;FH.cv=[0,0,0];const u=P.use,fist=!vmG&&P.cur==='mel'&&!GEAR.mel&&P.sw<=0;if(P.mel>0||MB[0])FH.fi=0;else FH.fi+=dt;let on=0;
   if(arms){handKin();const w=!!u&&(us>.55||!vmG)||fist||!u&&FH.on&&(us>.4||!vmG);arms.g.position.set(0,w?(fist?-1.78:-1.97):-1.69,w?(fist?.05:.04):.03);if(u&&(us>.55||!vmG)){on=1;if(FH.it!==u){FH.it=u;FH.r=0;}const r=clamp(1-u.t/u.T,0,1);cam.updateMatrixWorld(true);const g=fUse(u.it.k,r,u.T,dt);fApply('r',g,dt);FH.r=r;}
