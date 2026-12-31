@@ -2784,7 +2784,7 @@ function fFist(q,tp,dt){const t=G.t,b=P.bob,W=FT.w,wd=(k,x,l)=>W[k]=damp(W[k]||0
     else{/* 沈み込んでから膝と腰で突き上げる */const u=Q<.17?0:clamp(e,0,1);o.p=bz3(mx3(o.p,[s*.15,-.37,-.25],lw),[s*.13,-.36,-.42],[s*.03,.03,-.45],u);if(u<=0)o.p=mx3(g0,[s*.15,-.37,-.25],lw);o.f=mx3(o.f,[-s*.08,lerp(.35,1,u),lerp(-.8,-.18,u)],Math.min(1,u*2+lw));o.n=mx3(o.n,[-s*.12,.12,1],Math.min(1,u*2+lw*.6));o.e=mx3(o.e,[s*.28,-1,.35],Math.min(1,u*2+lw));
       tw=[s*(be*.4-bl*.18),-s*bl*.09+s*be*.05,bl*.07-be*.07,be*.02];FH.cv=[lw*-.04+e*.075,s*e*.02,-s*e*.028];}
     /* 反対の手は顎へ引きつけて守る */const gd=Math.max(e,lw*.6);z.p=mx3(z.p,[-s*.105,-.125,-.3],gd*.7);z.f=mx3(z.f,[s*.3,.88,-.4],gd*.6);z.rt=22;
-    /* 当たった手応え: 拳は止められて跳ね返り, 肩まで響く */if((P.mhs||0)>FT.pm+.01){const h=FH.h[sd];if(h&&h.v){h.v[0]+=rnd(-.35,.35);h.v[1]+=rnd(.05,.5);h.v[2]+=2.4;h.w[0]+=rnd(-3,3);h.w[1]+=rnd(-3,3);h.w[2]+=rnd(-4,4);}FT.v[0]-=s*1.6;FT.v[3]-=.5;}}
+    /* 当たった手応え: 拳は止められて跳ね返り, 肩まで響く */if((P.mhs||0)>FT.pm+.01){const h=FH.h[sd];if(h&&h.v){h.v[0]+=rnd(-.35,.35);h.v[1]+=rnd(.05,.5);h.v[2]+=7;h.w[0]+=rnd(-3,3);h.w[1]+=rnd(-3,3);h.w[2]+=rnd(-4,4);}FT.v[0]-=s*2.6;FT.v[3]-=.5;}}
   FT.pm=P.mhs||0;spN(FT.x,FT.v,tw,on?30:14,.72,dt);
   /* 胴: 肩は背骨の周りを回る */const X=FT.x;arms.g.rotation.set(X[2],PI+X[0],X[1],'YXZ');arms.g.position.z-=X[3];arms.g.position.y+=br*.6-P.land*.05;arms.g.updateMatrixWorld(true);
   for(const sd of['l','r']){const o=H[sd],L=FT.lg,m=on?.45:1;o.p=o.p.map((x,i)=>x+L[i]*m);const g=fHand(sd,o.p,o.f,o.n,o.a);g.wl=o.wl;g.pole=o.e;fApply(sd,g,dt,o.rt,o.z);}}
